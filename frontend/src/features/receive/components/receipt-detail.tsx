@@ -3,6 +3,7 @@ import { RiArrowLeftDownFill, RiCheckLine, RiCloseLine, RiDownloadLine, RiTimeLi
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Flag } from '@/components/shared/flag';
+import { MoneyTicker } from '@/components/shared/money-ticker';
 import { MethodIcon } from '@/components/shared/method-avatar';
 import { CopyButton } from '@/components/shared/copy-button';
 import { cn } from '@/lib/utils';
@@ -22,10 +23,8 @@ const STATUS = {
 
 export function ReceiptDetail({ receipt }: ReceiptDetailProps) {
   const status = STATUS[receipt.status];
-  const headline =
-    receipt.status === 'cleared' && receipt.amountUsd !== null
-      ? `+ ${formatMoney(receipt.amountUsd, 'USD')}`
-      : `≈ ${formatMoney(getEstimatedUsd(receipt), 'USD')}`;
+  const headlineValue = receipt.status === 'cleared' && receipt.amountUsd !== null ? receipt.amountUsd : getEstimatedUsd(receipt);
+  const headlinePrefix = receipt.status === 'cleared' ? '+ ' : '≈ ';
   const repeatHref = `/receber?currency=${receipt.currency}&amount=${encodeURIComponent(formatAmountInput(receipt.amountSource))}`;
 
   const sender = [
@@ -65,14 +64,15 @@ export function ReceiptDetail({ receipt }: ReceiptDetailProps) {
                 {formatDateTime(receipt.clearedAt ?? receipt.receivedAt)}
               </span>
             </div>
-            <span
+            <MoneyTicker
+              value={headlineValue}
+              currency='USD'
+              prefix={headlinePrefix}
               className={cn(
                 'text-4xl leading-10 font-bold',
                 receipt.status === 'cleared' ? 'text-success' : receipt.status === 'reversed' ? 'text-text-4 line-through' : 'text-text-2',
               )}
-            >
-              {headline}
-            </span>
+            />
             <span className='inline-flex items-center gap-2 text-sm leading-5 text-text-2'>
               <Flag currency={receipt.currency} size={20} />
               {formatMoney(receipt.amountSource, receipt.currency)}

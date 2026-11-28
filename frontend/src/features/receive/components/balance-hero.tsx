@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { RiArrowLeftDownFill, RiArrowRightUpLine } from '@remixicon/react';
 import { Button } from '@/components/ui/button';
-import { formatMoney } from '../utils';
+import { MoneyTicker } from '@/components/shared/money-ticker';
 import { HomeHeader } from './home-header';
 
 interface BalanceHeroProps {
@@ -14,9 +14,7 @@ export function BalanceHero({ availableUsd }: BalanceHeroProps) {
       <HomeHeader />
       <div className='flex flex-col gap-2 pt-8 pb-6'>
         <span className='text-sm leading-5 text-text-2'>Saldo disponível</span>
-        <span className='text-5xl leading-14 font-bold tracking-[-0.5px]'>
-          {formatMoney(availableUsd, 'USD')}
-        </span>
+        <MoneyTicker value={availableUsd} currency='USD' className='text-5xl leading-14 font-bold tracking-[-0.5px]' />
       </div>
       <div className='flex gap-2'>
         <Button
