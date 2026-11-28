@@ -25,10 +25,3 @@ export interface Receipt {
   receivedAt: string;
   clearedAt: string | null;
 }
-
-export interface ReceiveRequest {
-  amount: number;
-  currency: Currency;
-  method: Method;
-  origin: Origin;
-}

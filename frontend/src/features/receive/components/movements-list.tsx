@@ -12,7 +12,7 @@ export function MovementsList({ receipts }: MovementsListProps) {
     <section className='flex flex-col gap-2'>
       <div className='flex h-10 items-center'>
         <h2 className='flex-1 text-lg leading-6 font-bold'>Movimentações</h2>
-        <Button variant='ghost' size='icon' aria-label='Filtrar' className='press size-10 rounded-md text-text-2'>
+        <Button variant='ghost' size='icon' aria-label='Filtrar' disabled className='press size-10 rounded-md text-text-2 disabled:opacity-100'>
           <RiFilter3Line className='size-6' aria-hidden='true' />
         </Button>
       </div>

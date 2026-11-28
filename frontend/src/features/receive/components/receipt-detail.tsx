@@ -6,6 +6,7 @@ import { Flag } from '@/components/shared/flag';
 import { MoneyTicker } from '@/components/shared/money-ticker';
 import { MethodIcon } from '@/components/shared/method-avatar';
 import { CopyButton } from '@/components/shared/copy-button';
+import { CloseButton } from '@/components/shared/close-button';
 import { cn } from '@/lib/utils';
 import { METHODS } from '../constants';
 import type { Receipt } from '../schemas';
@@ -34,11 +35,7 @@ export function ReceiptDetail({ receipt }: ReceiptDetailProps) {
     { label: 'País', value: receipt.senderCountry },
     { label: 'Referência do pagador', value: receipt.reference },
   ];
-  const trace = [
-    { label: 'ID do recebimento', value: receipt.id },
-    { label: 'Comprovante do banco (trace)', value: receipt.traceId },
-    { label: 'Dados usados', value: `${receipt.depositRef} · uso único` },
-  ];
+  const trace = [{ label: 'Comprovante do banco (trace)', value: receipt.traceId }];
 
   return (
     <div className='flex flex-1 flex-col justify-end bg-black/50'>
@@ -47,9 +44,7 @@ export function ReceiptDetail({ receipt }: ReceiptDetailProps) {
           <span aria-hidden='true' className='h-1 w-10 rounded-full bg-[#4a4a5a]' />
           <div className='flex h-12 w-full items-center'>
             <h1 className='flex-1 text-lg leading-6 font-bold'>Recebimento</h1>
-            <Link href='/' aria-label='Fechar' className='press inline-flex size-10 items-center justify-center rounded-full'>
-              <RiCloseLine size={24} aria-hidden='true' />
-            </Link>
+            <CloseButton />
           </div>
         </div>
 
@@ -156,14 +151,14 @@ export function ReceiptDetail({ receipt }: ReceiptDetailProps) {
         </div>
 
         <div className='flex flex-col gap-2 px-4 pt-4 pb-10'>
-          <Button variant='secondary' className='press h-12 w-full rounded-md text-base font-medium'>
+          <Button variant='secondary' disabled className='press h-12 w-full rounded-md text-base font-medium disabled:opacity-70'>
             <RiDownloadLine className='size-5' aria-hidden='true' />
             Baixar comprovante
           </Button>
           <Button
             variant='outline'
             nativeButton={false}
-          render={<Link href={repeatHref} />}
+            render={<Link href={repeatHref} />}
             className='press h-12 w-full rounded-md border-surface-3 bg-transparent text-base font-medium'
           >
             <RiArrowLeftDownFill className='size-5' aria-hidden='true' />

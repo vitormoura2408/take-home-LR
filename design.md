@@ -76,6 +76,6 @@ Sem eyebrows acima de títulos. Letter-spacing 0 (o site não usa tracking).
 - display-xl: 48 / 56, peso 700, letter-spacing -0.5px. Só para o saldo na Home e o valor na tela Receber.
 - Gradiente do topo da Home: linear-gradient(180deg, rgba(115,49,255,0.28) 0%, rgba(115,49,255,0.08) 60%, transparent 100%). Único gradiente permitido.
 - Bandeiras: `public/flags/{br,us,eu}.svg`, sempre redondas (object-fit: cover), 16 em listas, 24 em seletores, 32 no valor em destaque.
-- Ícones de meio de pagamento: Remix (`@remixicon/react`), como em `src/lib/constants/transaction-icons.ts`: Pix → PixOutlineIcon, ACH → RiBankLine, Wire → RiArrowLeftRightFill, Swift → RiGlobalLine, SEPA → RiMoneyEuroBoxLine. Sempre 24px (o símbolo Pix não pode ser menor que 24).
+- Ícones de meio de pagamento: Remix (`@remixicon/react`), mapeados em `src/lib/constants/transaction-icons.ts`: Pix → PixOutlineIcon, ACH → RiBankLine, Wire → RiArrowLeftRightFill, Swift → RiGlobalLine, SEPA → RiMoneyEuroBoxLine. Sempre 24px (o símbolo Pix não pode ser menor que 24).
 - Avatar de linha de movimentação: o ícone do meio (24) dentro de um círculo 40 surface-2, como o produto faz.
 - Stack "A caminho": card 1 completo; cards 2 e 3 como faixas de 48px, inset 8 e 16, margin-top -8, fundos #111119 e #0C0C16, só raio inferior.

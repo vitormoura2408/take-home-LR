@@ -9,16 +9,16 @@ import { Flag } from '@/components/shared/flag';
 import { MethodIcon } from '@/components/shared/method-avatar';
 import { cn } from '@/lib/utils';
 import { METHODS, ORIGINS } from '../constants';
-import type { Currency, Method, Origin } from '../schemas';
-import { formatMoney, getDefaultMethod, parseAmount } from '../utils';
+import type { Origin } from '../schemas';
+import { formatMoney, parseAmount, readCurrency, readMethod, readOrigin } from '../utils';
 
 export function OriginStep() {
   const params = useSearchParams();
-  const currency = (params.get('currency') ?? 'BRL') as Currency;
-  const method = (params.get('method') ?? getDefaultMethod(currency)) as Method;
+  const currency = readCurrency(params.get('currency'));
+  const method = readMethod(params.get('method'), currency);
   const amount = parseAmount(params.get('amount') ?? '1250,00');
-  const [origin, setOrigin] = useState<Origin>('person');
-  const nextHref = `/receber/dados?${params.toString()}&origin=${origin}`;
+  const [origin, setOrigin] = useState<Origin>(() => readOrigin(params.get('origin')));
+  const nextHref = `/receber/dados?amount=${encodeURIComponent(params.get('amount') ?? '')}&currency=${currency}&method=${method}&origin=${origin}`;
 
   return (
     <>
@@ -32,13 +32,15 @@ export function OriginStep() {
           </span>
         </div>
 
-        <div className='flex flex-col gap-2'>
+        <div role='radiogroup' aria-label='De onde vem o dinheiro' className='flex flex-col gap-2'>
           {ORIGINS.map((option) => {
             const selected = option.id === origin;
             return (
               <button
                 key={option.id}
                 type='button'
+                role='radio'
+                aria-checked={selected}
                 onClick={() => setOrigin(option.id)}
                 className={cn(
                   'press flex min-h-[72px] w-full items-center gap-3 rounded-lg border bg-card p-4 text-left',

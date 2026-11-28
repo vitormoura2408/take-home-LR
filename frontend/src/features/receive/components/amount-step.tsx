@@ -1,30 +1,26 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { RiArrowDownSLine, RiCheckLine, RiInformationLine, RiTimeLine } from '@remixicon/react';
+import { RiArrowDownSLine, RiCheckLine, RiInformationLine } from '@remixicon/react';
 import { Button } from '@/components/ui/button';
 import { Flag } from '@/components/shared/flag';
 import { MethodIcon } from '@/components/shared/method-avatar';
 import { cn } from '@/lib/utils';
-import { CURRENCIES, CURRENCY_ORDER, METHODS, QUOTE_TTL_SECONDS } from '../constants';
+import { CURRENCIES, CURRENCY_ORDER, METHODS } from '../constants';
 import type { Currency, Method } from '../schemas';
 import {
   estimateUsd,
   formatAmountInput,
-  formatCountdown,
   formatMoney,
   formatRate,
   getDefaultMethod,
   parseAmount,
+  readCurrency,
 } from '../utils';
 
 const SYMBOL: Record<Currency, string> = { BRL: 'R$', USD: 'US$', EUR: '€' };
-
-function readCurrency(raw: string | null): Currency {
-  return raw === 'USD' || raw === 'EUR' ? raw : 'BRL';
-}
 
 export function AmountStep() {
   const params = useSearchParams();
@@ -35,24 +31,15 @@ export function AmountStep() {
     return formatAmountInput(preset > 0 ? preset : 1250);
   });
   const [open, setOpen] = useState(false);
-  const [seconds, setSeconds] = useState(QUOTE_TTL_SECONDS);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setSeconds((value) => (value > 0 ? value - 1 : QUOTE_TTL_SECONDS));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
 
   function pickCurrency(next: Currency) {
     setCurrency(next);
     setMethod(getDefaultMethod(next));
     setOpen(false);
-    setSeconds(QUOTE_TTL_SECONDS);
   }
 
   const amount = parseAmount(rawAmount);
-  const nextHref = `/receber/origem?amount=${encodeURIComponent(rawAmount)}&currency=${currency}&method=${method}`;
+  const nextHref = `/receber/origem?amount=${encodeURIComponent(formatAmountInput(amount))}&currency=${currency}&method=${method}`;
 
   return (
     <>
@@ -76,22 +63,21 @@ export function AmountStep() {
           <div className='flex h-6 items-center gap-2'>
             <span className='flex-1 text-sm leading-5 text-text-2'>
               ≈ <strong className='font-semibold text-foreground'>{formatMoney(estimateUsd(amount, currency), 'USD')}</strong>{' '}
-              · cotação {formatRate(CURRENCIES[currency].rateToUsd)}
-            </span>
-            <span className='inline-flex items-center gap-1 text-xs leading-4 text-text-3'>
-              <RiTimeLine className='size-4' aria-hidden='true' />
-              Válido por {formatCountdown(seconds)}
+              · cotação de agora {formatRate(CURRENCIES[currency].rateToUsd)}
             </span>
           </div>
         </div>
 
         <div className='flex flex-col gap-2'>
-          <span className='text-xs leading-4 text-text-3'>Moeda</span>
-          <div className='flex gap-2'>
+          <span id='currency-label' className='text-xs leading-4 text-text-3'>
+            Moeda
+          </span>
+          <div role='group' aria-labelledby='currency-label' className='flex gap-2'>
             {CURRENCY_ORDER.map((code) => (
               <button
                 key={code}
                 type='button'
+                aria-pressed={code === currency}
                 onClick={() => pickCurrency(code)}
                 className={cn(
                   'press inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full border bg-surface-2 text-base font-medium',
@@ -106,11 +92,14 @@ export function AmountStep() {
         </div>
 
         <div className='flex flex-col gap-2'>
-          <span className='text-xs leading-4 text-text-3'>Meio de pagamento</span>
+          <span id='method-label' className='text-xs leading-4 text-text-3'>
+            Meio de pagamento
+          </span>
           <button
             type='button'
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
+            aria-labelledby='method-label'
             className='press flex h-14 w-full items-center gap-3 rounded-lg border border-border bg-card px-4 text-left'
           >
             <MethodIcon method={method} />
@@ -124,12 +113,14 @@ export function AmountStep() {
             />
           </button>
           {open ? (
-            <div className='flex flex-col overflow-hidden rounded-lg border border-border bg-card'>
+            <div role='listbox' aria-labelledby='method-label' className='flex flex-col overflow-hidden rounded-lg border border-border bg-card'>
               {CURRENCIES[currency].methods.map((option) => {
                 return (
                   <button
                     key={option}
                     type='button'
+                    role='option'
+                    aria-selected={option === method}
                     onClick={() => {
                       setMethod(option);
                       setOpen(false);
@@ -153,7 +144,7 @@ export function AmountStep() {
           <RiInformationLine className='size-5 shrink-0 text-text-2' aria-hidden='true' />
           <p className='text-sm leading-5 text-text-2'>
             Você vai receber por <strong className='font-semibold text-foreground'>{METHODS[method].label}</strong>. O
-            valor é automaticamente convertido para dólar quando for recebido.
+            valor em dólar é uma estimativa: a conversão acontece quando o banco confirmar o recebimento.
           </p>
         </div>
       </div>

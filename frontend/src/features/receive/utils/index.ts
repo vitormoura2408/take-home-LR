@@ -1,5 +1,5 @@
 import { CURRENCIES, RECEIPTS } from '../constants';
-import type { Currency, Method, Receipt } from '../schemas';
+import type { Currency, Method, Origin, Receipt } from '../schemas';
 
 const currencyFormatters: Record<Currency, Intl.NumberFormat> = {
   BRL: new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }),
@@ -13,6 +13,12 @@ const rateFormatter = new Intl.NumberFormat('pt-BR', {
 });
 
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+const dayMonthFormatter = new Intl.DateTimeFormat('pt-BR', {
+  day: 'numeric',
+  month: 'numeric',
+  timeZone: 'America/Sao_Paulo',
+});
 
 const timeFormatter = new Intl.DateTimeFormat('pt-BR', {
   hour: '2-digit',
@@ -29,18 +35,14 @@ export function formatRate(rate: number): string {
 }
 
 export function formatDate(iso: string): string {
-  const date = new Date(iso);
-  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`;
+  const parts = dayMonthFormatter.formatToParts(new Date(iso));
+  const day = parts.find((part) => part.type === 'day')?.value ?? '';
+  const month = Number(parts.find((part) => part.type === 'month')?.value ?? 1);
+  return `${day} ${MONTHS[month - 1]}`;
 }
 
 export function formatDateTime(iso: string): string {
   return `${formatDate(iso)}, ${timeFormatter.format(new Date(iso))}`;
-}
-
-export function formatCountdown(seconds: number): string {
-  const minutes = Math.floor(seconds / 60);
-  const rest = String(seconds % 60).padStart(2, '0');
-  return `${minutes}:${rest}`;
 }
 
 export function estimateUsd(amount: number, currency: Currency): number {
@@ -55,10 +57,25 @@ export function getDefaultMethod(currency: Currency): Method {
   return CURRENCIES[currency].methods[0];
 }
 
+export function readCurrency(raw: string | null): Currency {
+  return raw === 'USD' || raw === 'EUR' ? raw : 'BRL';
+}
+
+export function readMethod(raw: string | null, currency: Currency): Method {
+  const methods = CURRENCIES[currency].methods;
+  return methods.includes(raw as Method) ? (raw as Method) : methods[0];
+}
+
+export function readOrigin(raw: string | null): Origin {
+  return raw === 'own' || raw === 'company' ? raw : 'person';
+}
+
 export function parseAmount(raw: string): number {
-  const normalized = raw.replace(/\./g, '').replace(',', '.');
+  const trimmed = raw.trim();
+  const usesDotAsDecimal = /^\d+\.\d{1,2}$/.test(trimmed);
+  const normalized = usesDotAsDecimal ? trimmed : trimmed.replace(/\./g, '').replace(',', '.');
   const value = Number(normalized);
-  return Number.isFinite(value) ? value : 0;
+  return Number.isFinite(value) && value > 0 ? value : 0;
 }
 
 export function formatAmountInput(amount: number): string {

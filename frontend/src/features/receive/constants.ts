@@ -25,8 +25,6 @@ export const ORIGINS: { id: Origin; title: string; subtitle: string }[] = [
   { id: 'company', title: 'Uma empresa', subtitle: 'Pessoa jurídica, com nota ou invoice' },
 ];
 
-export const QUOTE_TTL_SECONDS = 599;
-
 export const AVAILABLE_BALANCE_USD = 4318.2;
 
 export const RECEIPTS: Receipt[] = [

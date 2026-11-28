@@ -25,7 +25,7 @@ export function BalanceHero({ availableUsd }: BalanceHeroProps) {
           <RiArrowLeftDownFill className='size-5' aria-hidden='true' />
           Receber
         </Button>
-        <Button variant='secondary' className='press h-12 flex-1 rounded-md text-base font-medium'>
+        <Button variant='secondary' disabled className='press h-12 flex-1 rounded-md text-base font-medium disabled:opacity-70'>
           <RiArrowRightUpLine className='size-5' aria-hidden='true' />
           Sacar
         </Button>
